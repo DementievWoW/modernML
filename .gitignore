@@ -1,0 +1,33 @@
+# Тяжёлые материалы курса (видео ~4.4 ГБ) — только локально
+lectures/**/*.mp4
+lectures/**/*.part
+
+# Jupyter / IDE
+.ipynb_checkpoints/
+.vscode/
+__pycache__/
+*.pyc
+
+# Данные, чекпоинты, кэши моделей
+data/
+cache/
+runs/
+checkpoints/
+# Веса — только на Google Drive (ссылки в WEIGHTS.md)
+*.pt
+*.pth
+*.safetensors
+*.ckpt
+*.bin
+*.npy
+*.npz
+wandb/
+.cache/
+
+# Секреты
+.env
+*.token
+cookies*.txt
+
+# Резервные копии
+*.bak*

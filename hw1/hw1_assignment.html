@@ -1,0 +1,65 @@
+<!doctype html><meta charset=utf-8><title>Домашнее задание 1. Реализация Latent Diffusion Model</title>
+<h1>Домашнее задание 1. Реализация Latent Diffusion Model</h1>
+<div role="main"><span id="maincontent"></span><h2>Домашнее задание 1. Реализация Latent Diffusion Model</h2><div class="box generalbox boxaligncenter py-3" id="intro"><div class="no-overflow"><p>
+🟡<em> Применять ИИ в рамках выполнения ДЗ можно, но с условиями</em>
+</p>
+<p>
+<strong>Цель задания:</strong> научиться реализовывать модель диффузии, модель скрытой диффузии и вносить в нее модификации.
+</p>
+<p>
+Условия задания и оценивание прописаны в блокноте, выполнять его нужно тоже внутри блокнота. 
+</p>
+<p>
+<a href="https://lms.mipt.ru/pluginfile.php/301470/mod_assign/intro/%D0%94%D0%BE%D0%BC%D0%B0%D1%88%D0%BD%D0%B5%D0%B5_%D0%B7%D0%B0%D0%B4%D0%B0%D0%BD%D0%B8%D0%B5_1_%D0%A0%D0%B5%D0%B0%D0%BB%D0%B8%D0%B7%D0%B0%D1%86%D0%B8%D1%8F_%D0%BC%D0%BE%D0%B4%D0%B5%D0%BB%D0%B8_latent_diffusion.ipynb" target="_blank">Скачать блокнот</a></p>
+<p>
+<strong>Как выполнять задание:</strong>
+</p>
+<ol>
+<li style="margin-bottom:8px;">Сделать копию блокнота с условием.</li>
+<li style="margin-bottom:8px;">Решить задание в Google Colab. </li>
+<li style="margin-bottom:8px;">Сдать заполненный блокнот на проверку — загрузить блокнот (.ipynb) в форму ниже.</li>
+</ol>
+<p>
+<strong>Проверка и результаты. </strong>Преподаватель проверит задание в течение недели после дедлайна и даст вам обратную связь. 
+</p>
+<p>
+<strong>Политика использования ИИ:</strong>
+</p>
+<ul>
+<li style="margin-bottom:8px;">Использование разрешено только для объяснения концепций, поиска ошибок в своем коде, улучшения читаемости, в случае указания используемых промптов.</li>
+<li style="margin-bottom:8px;">Запрещено для генерации решения под ключ без вашего понимания и написания рефлексивной части. </li>
+<li style="margin-bottom:8px;">Скрытое использование LLM в запрещенных сценариях приведет к аннулированию работы.</li>
+</ul></div></div><div class="submissionstatustable"><h3>Состояние ответа</h3><div class="box boxaligncenter submissionsummarytable py-3"><table class="generaltable">
+<tbody><tr class="">
+<td class="cell c0" style="">Состояние ответа на задание</td>
+<td class="cell c1 lastcol" style="">Ни одной попытки</td>
+</tr>
+<tr class="">
+<td class="cell c0" style="">Состояние оценивания</td>
+<td class="submissionnotgraded cell c1 lastcol" style="">Не оценено</td>
+</tr>
+<tr class="">
+<td class="cell c0" style="">Последний срок сдачи</td>
+<td class="cell c1 lastcol" style="">Понедельник, 30 ноября 2026, 12:00</td>
+</tr>
+<tr class="">
+<td class="cell c0" style="">Оставшееся время</td>
+<td class="cell c1 lastcol" style="">20 час. 19 мин.</td>
+</tr>
+<tr class="">
+<td class="cell c0" style="">Последнее изменение</td>
+<td class="cell c1 lastcol" style="">-</td>
+</tr>
+<tr class="lastrow">
+<td class="cell c0" style="">Комментарии к ответу</td>
+<td class="cell c1 lastcol" style=""><div class="box boxaligncenter plugincontentsummary summary_assignsubmission_comments_296954 py-3"><div class="commentscontainer"><div id="cmt-tmpl" style="display:none"><div class="comment-message"><div class="comment-message-meta m-r-3"><span class="picture">___picture___</span><span class="user">___name___</span> - <span class="time">___time___</span></div><div class="text">___content___</div></div></div><div class="mdl-left"><a class="showcommentsnonjs" href="https://lms.mipt.ru/mod/assign/view.php?id=255665&amp;rownum=0&amp;userid=34340&amp;useridlistid=6b0c1d3139d8b405717105&amp;action&amp;nonjscomment=1&amp;comment_itemid=296954&amp;comment_context=301470&amp;comment_component=assignsubmission_comments&amp;comment_area=submission_comments">Отобразить комментарии</a><a aria-expanded="false" class="comment-link" href="#" id="comment-link-6b0c1d316ee61" role="button"><i aria-label="Комментарии" class="icon fa fa-plus-square fa-fw" title="Комментарии"></i><span id="comment-link-text-6b0c1d316ee61">Комментарии (0)</span></a><div class="comment-ctrl" id="comment-ctrl-6b0c1d316ee61"><ul class="comment-list" id="comment-list-6b0c1d316ee61"><li class="first"></li></ul><div class="comment-pagination" id="comment-pagination-6b0c1d316ee61"></div><div class="comment-area"><div class="db"><textarea aria-label="Добавить комментарий..." cols="20" id="dlg-content-6b0c1d316ee61" name="content" rows="2"></textarea></div><div class="fd" id="comment-action-6b0c1d316ee61"><a href="#" id="comment-action-post-6b0c1d316ee61">Сохранить комментарий</a><span> | </span><a href="#" id="comment-action-cancel-6b0c1d316ee61">Отмена</a></div></div><div class="clearer"></div></div></div></div></div></td>
+</tr>
+</tbody>
+</table>
+</div><div class="box generalbox submissionaction py-3"><div class="singlebutton">
+<form action="https://lms.mipt.ru/mod/assign/view.php" method="get">
+<input name="id" type="hidden" value="255665"/>
+<input name="action" type="hidden" value="editsubmission"/>
+<button class="btn btn-secondary" id="single_button6b0c1d315fca020" title="" type="submit">Добавить ответ на задание</button>
+</form>
+</div><div class="box boxaligncenter submithelp py-3">Вы пока не предоставили ответ на задание</div></div></div></div>

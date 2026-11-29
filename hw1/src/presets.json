@@ -1,0 +1,44 @@
+{
+  "R_pixel": {
+    "name": "R_pixel"
+  },
+  "R_latent": {
+    "name": "R_latent",
+    "space": "latent",
+    "resolution": 256
+  },
+  "A_pixel": {
+    "name": "A_pixel",
+    "model": "mine",
+    "mup": true
+  },
+  "A_latent": {
+    "name": "A_latent",
+    "space": "latent",
+    "resolution": 256,
+    "model": "mine",
+    "objective": "meanflow",
+    "mup": true
+  },
+  "B_latent": {
+    "name": "B_latent",
+    "space": "latent",
+    "resolution": 256,
+    "model": "mine",
+    "objective": "meanflow",
+    "optimizer": "muon",
+    "mup": true
+  },
+  "C_latent": {
+    "name": "C_latent",
+    "space": "latent",
+    "resolution": 256,
+    "model": "mine",
+    "model_kwargs": {
+      "qk_norm": true
+    },
+    "objective": "meanflow",
+    "optimizer": "muon",
+    "mup": true
+  }
+}
