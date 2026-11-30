@@ -7,7 +7,7 @@ import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-REPO = os.environ.get("HW_REPO", "<github-user>/<repo>")   # подставляется при генерации
+REPO = os.environ.get("HW_REPO", "DementievWoW/modernML")   # подставляется при генерации
 
 RUNS = {   # одна G4 (RTX PRO 6000, 96 ГБ) на блокнот; 2 обучения в блокноте делят её память пополам
     "R": ["R_pixel", "R_latent"],
