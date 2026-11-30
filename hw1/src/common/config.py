@@ -74,6 +74,7 @@ class Config:
     # --- валидация и ранняя остановка ---
     val_fraction: float = 0.05     # отложенная доля картинок (фиксированная, seed=0)
     val_batches: int = 8           # сколько батчей val считать (с фиксированным шумом/t)
+    val_batch_size: int = 0        # 0 = как batch_size; фиксировать при сравнении запусков с разным батчем
     eval_every: int = 1_000
     patience: int = 10             # сколько eval подряд без улучшения → стоп (0 = выкл)
     min_rel_delta: float = 1e-3    # улучшение засчитывается, если val < best·(1 − min_rel_delta)
@@ -183,11 +184,12 @@ def debug_overrides(cfg: Config) -> Config:
     )
 
 
-def get_config(name: str, debug: bool = False, **overrides) -> Config:
+def get_config(preset: str, /, debug: bool = False, **overrides) -> Config:
+    """Пресет + DEBUG + переопределения (в т.ч. name=..., чтобы запустить вариант под другим именем)."""
     presets = load_presets()
-    if name not in presets:
-        raise KeyError(f"нет пресета {name!r}; есть: {sorted(presets)}")
-    cfg = presets[name]
+    if preset not in presets:
+        raise KeyError(f"нет пресета {preset!r}; есть: {sorted(presets)}")
+    cfg = presets[preset]
     if debug:
         cfg = debug_overrides(cfg)
     return cfg.replace(**overrides) if overrides else cfg

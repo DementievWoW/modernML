@@ -104,7 +104,7 @@ def val_loss(cfg, obj, model, val_x, val_y, device, dtype) -> float:
     """Loss EMA-модели на отложенных картинках с ФИКСИРОВАННЫМ шумом/t (seed) → гладкая кривая."""
     model.eval()
     tot, n = 0.0, 0
-    bs = min(cfg.batch_size, val_x.shape[0])
+    bs = min(cfg.val_batch_size or cfg.batch_size, val_x.shape[0])
     with torch.random.fork_rng(devices=[device] if device.type == "cuda" else []):
         torch.manual_seed(12345)
         for i in range(cfg.val_batches):
