@@ -34,7 +34,6 @@ _Служебный блокнот-запускалка, сделан с пом�
 времени показывает ячейка `live_view` в основном блокноте.
 Вся логика в `hw1/src/` репозитория; этот блокнот только готовит среду, запускает обучение
 фоновыми процессами, показывает прогресс и **сам отключает GPU по завершении** (экономия юнитов).
-Перед запуском: Colab Secrets → `GH_TOKEN` (fine-grained PAT, read-only на репозиторий), доступ блокноту включён.
 """),
         code("""
 # 1. GPU (torch здесь НЕ импортируем: ячейка 4 может поменять его версию)
@@ -51,13 +50,11 @@ from google.colab import drive
 drive.mount("/content/drive")
 """),
         code(f"""
-# 3. Код из приватного репозитория
+# 3. Код из публичного репозитория
 import os
-from google.colab import userdata
 REPO = "{REPO}"
-token = userdata.get("GH_TOKEN")
 if not os.path.exists("/content/repo"):
-    !git clone -q https://x-access-token:{{token}}@github.com/{{REPO}}.git /content/repo
+    !git clone -q https://github.com/{{REPO}}.git /content/repo
 else:
     !git -C /content/repo pull -q
 !git -C /content/repo log -1 --oneline
