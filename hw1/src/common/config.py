@@ -65,7 +65,7 @@ class Config:
     lr: float = 2e-4
     weight_decay: float = 0.0
     betas: tuple[float, float] = (0.9, 0.999)
-    batch_size: int = 128          # 0 = авто: максимальный, влезающий в память GPU
+    batch_size: int = 64           # замер на A100: лучший val при равном времени; 0 = авто (максимальный)
     batch_cap: int = 4096          # потолок авто-подбора
     base_batch: int = 128          # батч, на котором подбирали LR (прокси)
     lr_batch_scaling: str = "sqrt"  # "sqrt" | "linear" | "none": lr *= f(batch/base_batch)

@@ -31,7 +31,7 @@ def code(s):
 def notebook(idx: str, runs: list[str]) -> dict:
     cells = [
         md(f"""
-# ДЗ 1 — эксперимент {idx} на своей G4: {", ".join(runs)}
+# ДЗ 1 — эксперимент {idx} на своей A100: {", ".join(runs)}
 _Служебный блокнот-запускалка, сделан с помощью ИИ (Claude); решение — в `hw1/src/` и основном блокноте._
 Вывод каждого обучения пишется в `MyDrive/modernml-weights/hw1/logs/<run>.log` — его в реальном
 времени показывает ячейка `live_view` в основном блокноте.
@@ -44,8 +44,8 @@ import subprocess
 name = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,driver_version", "--format=csv,noheader"],
                       capture_output=True, text=True).stdout.strip()
 print(name)
-if "RTX PRO 6000" not in name:
-    print(f"⚠️ выдали {name}, а не G4 (RTX PRO 6000) — batch_size подберётся сам, но времена будут другими")
+if "A100" not in name:
+    print(f"⚠️ выдали {name}, а не A100 — батч тот же (64), качество не изменится, но время будет другим")
 """),
         code("""
 # 2. Google Drive (чекпоинты, кэш, сэмплы → MyDrive/modernml-weights/hw1)
@@ -101,12 +101,12 @@ LOGS = "/content/drive/MyDrive/modernml-weights/hw1/logs"
 os.makedirs(LOGS, exist_ok=True)
 STOP_AT = ""        # "09:30" (МСК) — остановить к этому времени; "" = без остановки по часам
 MAX_HOURS = 12.0    # страховка: потолок длительности одного обучения, ч (Colab рвёт сессию через 24 ч); 0 = без лимита
-BATCH_CAP = 256     # потолок авто-батча; 4096 = «максимальный, какой влезет»
+BATCH = 64          # замер на A100 (R_pixel, 98k картинок): лучший val при равном времени; 0 = авто-батч
 PATIENCE = 20       # ранняя остановка: столько проверок val подряд без улучшения (проверка раз в 1000 шагов)
 OVERRIDES = {   # финальные LR/ширины после сетки на прокси: {"A_latent": ["lr=...", "model_kwargs={...}"]}
 }
-COMMON = ["batch_size=0", f"batch_cap={BATCH_CAP}", f"patience={PATIENCE}", "steps=1000000",
-          f"gpu_mem_fraction={0.95 / len(RUNS):.3f}"]   # авто-батч под свою долю GPU
+COMMON = [f"batch_size={BATCH}", f"patience={PATIENCE}", "steps=1000000",
+          f"gpu_mem_fraction={0.95 / len(RUNS):.3f}"]   # доля памяти GPU на процесс
 hours = MAX_HOURS
 if STOP_AT:
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
