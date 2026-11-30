@@ -9,13 +9,10 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("HW_REPO", "DementievWoW/modernML")   # подставляется при генерации
 
-RUNS = {   # блокнот = своя GPU. Два обучения в одном блокноте делят и память, и СКОРОСТЬ пополам,
-    # поэтому зачётные R_pixel и R_latent — на отдельных GPU, эксперименты A/B/C — парами.
-    "R_pixel": ["R_pixel"],
-    "R_latent": ["R_latent"],
-    "A": ["A_pixel", "A_latent"],
-    "BC": ["B_latent", "C_latent"],
-}
+# Блокнот = своя A100 = одно обучение. Одна задача на bs64 уже загружает A100 примерно на 92 %,
+# поэтому вторая на той же карте замедлила бы обе вдвое и делила бы 40 ГБ памяти.
+RUN_NAMES = ["R_pixel", "R_latent", "A_pixel", "A_latent", "B_latent", "C_latent"]
+RUNS = {r: [r] for r in RUN_NAMES}
 PRESETS = json.load(open(os.path.join(HERE, "..", "src", "presets.json"), encoding="utf-8"))
 
 
@@ -156,7 +153,8 @@ runtime.unassign()
 
 
 if __name__ == "__main__":
-    for old in ("colab_run_1.ipynb", "colab_run_2.ipynb", "colab_exp_B.ipynb", "colab_exp_C.ipynb", "colab_exp_R.ipynb"):
+    for old in ("colab_run_1.ipynb", "colab_run_2.ipynb", "colab_exp_B.ipynb", "colab_exp_C.ipynb", "colab_exp_R.ipynb",
+                "colab_exp_A.ipynb", "colab_exp_BC.ipynb"):
         if os.path.exists(os.path.join(HERE, old)):
             os.remove(os.path.join(HERE, old))
     for i, runs in RUNS.items():
