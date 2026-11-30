@@ -1,4 +1,4 @@
-"""Генерирует Colab-запускалки hw1/colab/colab_run_{1,2}.ipynb.
+"""Генерирует Colab-запускалки hw1/colab/colab_exp_<имя>.ipynb.
 
 python -I hw1/colab/make_notebooks.py
 Правки делать здесь, а не в .ipynb (чтобы оба блокнота оставались одинаковыми по инфраструктуре).
@@ -9,11 +9,14 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.environ.get("HW_REPO", "DementievWoW/modernML")   # подставляется при генерации
 
-RUNS = {   # одна G4 (RTX PRO 6000, 96 ГБ) на блокнот; 2 обучения в блокноте делят её память пополам
-    "R": ["R_pixel", "R_latent"],
+RUNS = {   # блокнот = своя GPU. Два обучения в одном блокноте делят и память, и СКОРОСТЬ пополам,
+    # поэтому зачётные R_pixel и R_latent — на отдельных GPU, эксперименты A/B/C — парами.
+    "R_pixel": ["R_pixel"],
+    "R_latent": ["R_latent"],
     "A": ["A_pixel", "A_latent"],
     "BC": ["B_latent", "C_latent"],
 }
+PRESETS = json.load(open(os.path.join(HERE, "..", "src", "presets.json"), encoding="utf-8"))
 
 
 def md(s):
@@ -60,25 +63,27 @@ else:
 !git -C /content/repo log -1 --oneline
 """),
         code("""
-# 4. Среда: те же версии, на которых всё проверено локально (hw1/requirements-colab.txt).
-# torch ставится, только если в Colab версия другая; проверка CUDA — в отдельном процессе.
+# 4. Среда. torch из Colab не трогаем, если он умеет всё нужное (смена torch — минуты и риск
+# несовместимости); Muon со spectral-масштабом нужен только запускам B/C. Проверки — в отдельном
+# процессе, чтобы ядро не держало старую версию.
 import subprocess, sys
-REQ = "/content/repo/hw1/requirements-colab.txt"
-def sh(cmd):
-    return subprocess.run(cmd, shell=True, capture_output=True, text=True).stdout.strip()
-want = next(l.split("==")[1] for l in open(REQ) if l.startswith("torch=="))
-have = sh(f"{sys.executable} -c 'import torch; print(torch.__version__.partition(chr(43))[0])'")
-if have != want:
-    print(f"torch {have} → {want}")
-    !pip install -q torch=={want}
-    ok = sh(f"{sys.executable} -c 'import torch; print(torch.cuda.is_available())'")
-    if ok != "True":   # драйвер VM старее CUDA колеса по умолчанию → колесо под CUDA 12.8
-        print("CUDA недоступна с колесом по умолчанию → cu128")
-        !pip install -q --force-reinstall torch=={want} --index-url https://download.pytorch.org/whl/cu128
-!pip install -q -r {REQ}
-print(sh(f"{sys.executable} -c 'import torch, diffusers; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0), diffusers.__version__)'"))
+def py(code):
+    r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True)
+    return (r.stdout + r.stderr).strip()
+!pip install -q -U -r /content/repo/hw1/requirements-colab.txt
+NEED_MUON = __NEED_MUON__
+if NEED_MUON:
+    probe = ("import torch; p = [torch.nn.Parameter(torch.zeros(4, 4))]; "
+             "torch.optim.Muon(p, lr=1e-3, adjust_lr_fn='spectral_unclamped'); print('ok')")
+    if not py(probe).endswith("ok"):
+        print("в torch из Colab нет Muon(spectral_unclamped) → ставлю torch 2.15")
+        !pip install -q -U "torch==2.15.0"
+        print("Muon:", py(probe)[-200:])
+print(py("import torch, diffusers, datasets; from diffusers import UNet2DModel, AutoencoderKL, DDPMScheduler; "
+         "print('torch', torch.__version__, '| cuda', torch.cuda.is_available(), torch.cuda.get_device_name(0), "
+         "'| diffusers', diffusers.__version__, '| datasets', datasets.__version__)")[-600:])
 sys.path.insert(0, "/content/repo/hw1/src")
-"""),
+""".replace("__NEED_MUON__", str(any(PRESETS[r].get("optimizer") == "muon" for r in runs)))),
         code(f"""
 # 5. Кэш картинок/латентов (K аугментированных копий) — один раз здесь, ДО фоновых процессов
 from common.config import get_config
@@ -91,12 +96,24 @@ torch.cuda.empty_cache()
 """),
         code("""
 # 6. Запуск обучения: по фоновому процессу на конфиг (логи — на Drive)
-import subprocess, os, json, time
+import subprocess, os, json, time, datetime as dt
 LOGS = "/content/drive/MyDrive/modernml-weights/hw1/logs"
 os.makedirs(LOGS, exist_ok=True)
+STOP_AT = "09:30"   # МСК: к этому времени обучение остановится само, когда бы ни стартовало; "" = без лимита
+BATCH_CAP = 256     # потолок авто-батча. При лимите по времени важнее число шагов; 4096 = «максимальный батч»
+PATIENCE = 30       # ранняя остановка: столько проверок val подряд без улучшения (проверка раз в 1000 шагов)
 OVERRIDES = {   # финальные LR/ширины после сетки на прокси: {"A_latent": ["lr=...", "model_kwargs={...}"]}
 }
-COMMON = ["batch_size=0", f"gpu_mem_fraction={0.95 / len(RUNS):.3f}"]   # авто-батч под свою долю GPU
+COMMON = ["batch_size=0", f"batch_cap={BATCH_CAP}", f"patience={PATIENCE}", "steps=1000000",
+          f"gpu_mem_fraction={0.95 / len(RUNS):.3f}"]   # авто-батч под свою долю GPU
+if STOP_AT:
+    now = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
+    stop = now.replace(hour=int(STOP_AT[:2]), minute=int(STOP_AT[3:]), second=0, microsecond=0)
+    if stop <= now:
+        stop += dt.timedelta(days=1)
+    hours = (stop - now).total_seconds() / 3600
+    COMMON.append(f"max_hours={hours:.2f}")
+    print(f"сейчас {now:%H:%M} МСК, остановка в {stop:%H:%M} → max_hours={hours:.2f}")
 procs = {}
 for r in RUNS:
     cmd = ["python", "/content/repo/hw1/src/train.py", "--config", r, "--set", *COMMON,
@@ -135,7 +152,7 @@ runtime.unassign()
 
 
 if __name__ == "__main__":
-    for old in ("colab_run_1.ipynb", "colab_run_2.ipynb", "colab_exp_B.ipynb", "colab_exp_C.ipynb"):
+    for old in ("colab_run_1.ipynb", "colab_run_2.ipynb", "colab_exp_B.ipynb", "colab_exp_C.ipynb", "colab_exp_R.ipynb"):
         if os.path.exists(os.path.join(HERE, old)):
             os.remove(os.path.join(HERE, old))
     for i, runs in RUNS.items():

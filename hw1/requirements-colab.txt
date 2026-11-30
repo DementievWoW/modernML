@@ -1,5 +1,8 @@
-# Версии, на которых пайплайн проверен локально (gpu_env, 2026-11-29). Ставит ячейка 4 запускалок Colab.
-torch==2.15.0
-diffusers==0.43.0
-datasets==5.2.0
-accelerate==1.16.0
+# Ставит ячейка 4 запускалок Colab (pip install -U): свежий согласованный набор.
+# Проверено локально (gpu_env, 2026-11-29): torch 2.15.0, diffusers 0.43.0, datasets 5.2.0, accelerate 1.16.0.
+# torch здесь нет намеренно: берётся из Colab (менять его — только если нужен Muon, см. ячейку 4).
+diffusers>=0.43
+datasets>=5.2
+accelerate
+transformers
+huggingface_hub

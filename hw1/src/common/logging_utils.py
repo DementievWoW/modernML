@@ -1,3 +1,4 @@
+# 🤖 Инфраструктура — сделано с помощью ИИ (Claude), проверено и принято автором.
 """Логирование запуска: metrics.jsonl, сетки картинок, config.json.
 
 Всё пишется в run_dir, поэтому фоновые процессы обучения и ячейка-монитор в
@@ -36,8 +37,20 @@ def save_config(cfg, run_dir: str) -> None:
 
 
 def save_grid(images: torch.Tensor, path: str, nrow: int | None = None) -> None:
-    """images: float [N,3,H,W] в [-1,1] → PNG-сетка."""
-    from torchvision.utils import save_image
+    """images: float [N,3,H,W] в [-1,1] → PNG-сетка.
+
+    Без torchvision: в Colab его версия привязана к версии torch и ломается при смене torch.
+    """
+    from PIL import Image
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    nrow = nrow or int(math.ceil(math.sqrt(images.shape[0])))
-    save_image(images.detach().float().clamp(-1, 1).add(1).div(2), path, nrow=nrow, padding=1)
+    x = images.detach().float().clamp(-1, 1).add(1).div(2).cpu()
+    n, c, h, w = x.shape
+    nrow = nrow or int(math.ceil(math.sqrt(n)))
+    rows, pad = int(math.ceil(n / nrow)), 1
+    grid = torch.zeros(c, rows * (h + pad) + pad, nrow * (w + pad) + pad)
+    for i in range(n):
+        r, col = divmod(i, nrow)
+        y0, x0 = pad + r * (h + pad), pad + col * (w + pad)
+        grid[:, y0:y0 + h, x0:x0 + w] = x[i]
+    arr = grid.mul(255).round().clamp(0, 255).byte().permute(1, 2, 0).numpy()
+    Image.fromarray(arr).save(path)
