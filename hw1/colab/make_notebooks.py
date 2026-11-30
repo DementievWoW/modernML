@@ -99,21 +99,25 @@ torch.cuda.empty_cache()
 import subprocess, os, json, time, datetime as dt
 LOGS = "/content/drive/MyDrive/modernml-weights/hw1/logs"
 os.makedirs(LOGS, exist_ok=True)
-STOP_AT = "09:30"   # МСК: к этому времени обучение остановится само, когда бы ни стартовало; "" = без лимита
-BATCH_CAP = 256     # потолок авто-батча. При лимите по времени важнее число шагов; 4096 = «максимальный батч»
-PATIENCE = 30       # ранняя остановка: столько проверок val подряд без улучшения (проверка раз в 1000 шагов)
+STOP_AT = ""        # "09:30" (МСК) — остановить к этому времени; "" = без остановки по часам
+MAX_HOURS = 12.0    # страховка: потолок длительности одного обучения, ч (Colab рвёт сессию через 24 ч); 0 = без лимита
+BATCH_CAP = 256     # потолок авто-батча; 4096 = «максимальный, какой влезет»
+PATIENCE = 20       # ранняя остановка: столько проверок val подряд без улучшения (проверка раз в 1000 шагов)
 OVERRIDES = {   # финальные LR/ширины после сетки на прокси: {"A_latent": ["lr=...", "model_kwargs={...}"]}
 }
 COMMON = ["batch_size=0", f"batch_cap={BATCH_CAP}", f"patience={PATIENCE}", "steps=1000000",
           f"gpu_mem_fraction={0.95 / len(RUNS):.3f}"]   # авто-батч под свою долю GPU
+hours = MAX_HOURS
 if STOP_AT:
     now = dt.datetime.now(dt.timezone(dt.timedelta(hours=3)))
     stop = now.replace(hour=int(STOP_AT[:2]), minute=int(STOP_AT[3:]), second=0, microsecond=0)
     if stop <= now:
         stop += dt.timedelta(days=1)
-    hours = (stop - now).total_seconds() / 3600
+    left = (stop - now).total_seconds() / 3600
+    hours = min(hours, left) if hours else left
+if hours:
     COMMON.append(f"max_hours={hours:.2f}")
-    print(f"сейчас {now:%H:%M} МСК, остановка в {stop:%H:%M} → max_hours={hours:.2f}")
+print("остановка: ранняя по val" + (f" или через {hours:.2f} ч" if hours else " (лимита по времени нет)"))
 procs = {}
 for r in RUNS:
     cmd = ["python", "/content/repo/hw1/src/train.py", "--config", r, "--set", *COMMON,
