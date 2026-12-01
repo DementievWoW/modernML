@@ -14,7 +14,7 @@ import time
 
 from .config import default_runs_root
 
-KEYS = ["loss", "grad_norm", "sec_per_step", "dudt_rms"]
+KEYS = ["val_loss", "loss", "grad_norm", "sec_per_step", "dudt_rms"]
 
 
 def read_metrics(run: str, root: str | None = None) -> list[dict]:
@@ -38,26 +38,32 @@ def show(runs: list[str], root: str | None = None, keys=KEYS, samples: bool = Tr
     from IPython.display import Image, display
 
     root = root or default_runs_root()
-    data = {r: [m for m in read_metrics(r, root) if "loss" in m] for r in runs}
-    keys = [k for k in keys if any(k in m for ms in data.values() for m in ms)]
+    allm = {r: read_metrics(r, root) for r in runs}
+    data = {r: [m for m in ms if "loss" in m] for r, ms in allm.items()}          # записи шагов обучения
+    vals = {r: [m for m in ms if "val_loss" in m] for r, ms in allm.items()}      # записи проверок val
+    src = lambda k: vals if k == "val_loss" else data
+    keys = [k for k in keys if any(k in m for ms in src(k).values() for m in ms)]
     if keys:
         fig, axs = plt.subplots(1, len(keys), figsize=(4.5 * len(keys), 3.4))
         axs = [axs] if len(keys) == 1 else axs
         for ax, k in zip(axs, keys):
-            for r, ms in data.items():
+            for r, ms in src(k).items():
                 pts = [(m["step"], m[k]) for m in ms if k in m and m[k] is not None]
                 if pts:
                     s, v = zip(*pts)
                     ax.plot(s, _ema(v) if k == "loss" else v, label=r)
             ax.set_title(k + (" (EMA)" if k == "loss" else "")); ax.set_xlabel("step"); ax.grid(alpha=.3)
-            if k in ("loss", "grad_norm", "dudt_rms"):
+            if k in ("val_loss", "loss", "grad_norm", "dudt_rms"):
                 ax.set_yscale("log")
         axs[0].legend(fontsize=8)
         fig.tight_layout(); plt.show()
     for r, ms in data.items():
         last = ms[-1] if ms else {}
+        sps = sorted(m["sec_per_step"] for m in ms if m.get("sec_per_step"))
+        best = min(vals[r], key=lambda m: m["val_loss"]) if vals[r] else None
         print(f"{r:12s} step={last.get('step', '-'):>7}  loss={last.get('loss', float('nan')):.4f}  "
-              f"{1000*last.get('sec_per_step', 0):.0f} ms/step  mem={last.get('mem_gb', '-')} GB")
+              + (f"val_min={best['val_loss']:.6f} (шаг {best['step']})  " if best else "")
+              + f"{1000 * sps[len(sps) // 2] if sps else 0:.0f} ms/step (медиана)  mem={last.get('mem_gb', '-')} GB")
     if samples:
         for r in runs:
             p = os.path.join(root, r, "samples", "latest.png")
