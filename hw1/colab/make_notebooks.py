@@ -87,6 +87,7 @@ from common.config import get_config
 from train import prepare_cache
 import torch
 RUNS = {runs!r}
+os.environ.setdefault("VAE_CHUNK", "64")   # A100 40 ГБ: VAE кусками по 64 картинки (на 6 ГБ по умолчанию 16)
 for r in RUNS:
     prepare_cache(get_config(r))
 torch.cuda.empty_cache()
