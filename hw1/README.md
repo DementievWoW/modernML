@@ -6,12 +6,12 @@
 
 ## Статус
 
-| Часть | Баллы | Статус |
+| Часть | Где код | Статус |
 |---|---|---|
-| 1. DDPM в пикселях | 5 | сделано: `R_pixel` (UNet), `A_pixel` (своя DiT + muP) |
-| 2. Латентная диффузия | 3 | `latents.py` готов, `R_latent` проходит debug; полное обучение не проведено |
-| 3. Сравнение scheduler'ов | 2 | не сделано |
-| Доп. часть | — | эксперименты идут отдельно, см. ниже |
+| 1. DDPM в пикселях | [`ddpm.py`](src/objectives/ddpm.py), [`baseline_unet.py`](src/models/baseline_unet.py) (UNet), [`mine.py`](src/models/mine.py) (своя DiT + muP), [`train.py`](src/train.py) | сделано: `R_pixel`, `A_pixel` |
+| 2. Латентная диффузия | [`latents.py`](src/latents.py), [`meanflow.py`](src/objectives/meanflow.py), [`presets.json`](src/presets.json) | `latents.py` готов, `R_latent` проходит debug; полное обучение не проведено; `meanflow.py` пока заглушка |
+| 3. Сравнение scheduler'ов | ячейка в [`hw1_solution.ipynb`](hw1_solution.ipynb) | не сделано |
+| Доп. часть | ячейка в [`hw1_solution.ipynb`](hw1_solution.ipynb) | эксперименты идут отдельно |
 
 ## Результаты части 1
 
@@ -26,19 +26,16 @@ val — ε-MSE с весами min-SNR-γ=5 на отложенных 5 % дан
 
 ## Структура
 
-```
-hw1_solution.ipynb      решение (код + результаты)
-src/
-  train.py              точка входа: python src/train.py --config R_pixel [--debug]
-  presets.json          конфиги запусков R/A/B/C × pixel/latent
-  common/               конфиг, данные, аугментации, EMA, оптимизаторы, логи, просмотр результатов
-  models/               baseline_unet.py (UNet), mine.py (DiT + muP)
-  objectives/           ddpm.py, meanflow.py
-  latents.py            VAE-кодирование/декодирование
-colab/                  блокноты-запускалки: одно обучение на одной A100
-docs/ADR.md             журнал решений
-requirements-colab.txt  зависимости для Colab
-```
+- [`hw1_solution.ipynb`](hw1_solution.ipynb) — решение (код + результаты)
+- [`src/train.py`](src/train.py) — точка входа: `python src/train.py --config R_pixel [--debug]`
+- [`src/presets.json`](src/presets.json) — конфиги запусков R/A/B/C × pixel/latent
+- [`src/common/`](src/common) — конфиг, данные, аугментации, EMA, оптимизаторы, логи, просмотр результатов
+- [`src/models/`](src/models) — `baseline_unet.py` (UNet), `mine.py` (DiT + muP)
+- [`src/objectives/`](src/objectives) — `ddpm.py`, `meanflow.py`
+- [`src/latents.py`](src/latents.py) — VAE-кодирование и декодирование
+- [`colab/`](colab) — блокноты-запускалки: одно обучение на одной A100
+- [`docs/ADR.md`](docs/ADR.md) — журнал решений
+- [`requirements-colab.txt`](requirements-colab.txt) — зависимости для Colab
 
 ## Запуск
 
